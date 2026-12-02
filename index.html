@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<!--
+  INDEX.HTML: the STRUCTURE of the page (what is ON it).
+
+  HTML says what is on the page. CSS (styles.css) says how it looks.
+  JavaScript (script.js) says what it does.
+
+  THE LAYOUT (from your sketch)
+  ┌──────────────────────────────┬─────────────┐
+  │ top bar                      │             │
+  ├──────────────────────────────┤  chat room  │
+  │ video stream (placeholder)   │  (working)  │
+  ├──────────────────────────────┤             │
+  │ tracklist (placeholder)      │             │
+  └──────────────────────────────┴─────────────┘
+
+  Only the chat room is built so far. The video and tracklist are labelled
+  placeholders, so we can fill them in next.
+
+  FILES
+  Keep index.html, styles.css, script.js and video.js together in ONE folder,
+  plus audio.js, your video clip and your mix audio file (.wav).
+  Optional: a folder called "fonts" next to them holds the Instrument Sans
+  files (see the top of styles.css).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+
+  <!-- page fit phone screens instead of shrinking to desktop size -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>squeeveilence and televising online radio</title>
+
+  <!-- Load the CSS file (it sits in the same folder as this file) -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- header -->
+  <header id="topbar">
+    <p>i guess surveilence is okay if it's cute?</p>
+
+  </header>
+
+  <!-- VIDEO AREA: one looping video, drawn onto a canvas by video.js -->
+  <main id="video-area" tabindex="0" aria-label="video stream. hover or focus to make the picture drift away">
+
+    <!-- The canvas: where the damaged video is drawn (video.js draws on it) -->
+    <canvas id="stage"></canvas>
+
+    <!-- A message only shown if something goes wrong (video.js fills it in) -->
+    <p id="hint" class="hidden"></p>
+
+    <!--
+      The original video. It plays out of sight; the canvas shows the damaged copy.
+      Its file is set in video.js (the VIDEO_SRC constant).
+    -->
+    <video id="video" loop muted playsinline></video>
+  </main>
+
+  <!--
+    AUDIO PLAYER: the mix, separate from the video.
+    The video loops silently by itself. This bar controls only the mix.
+    The <audio> tag has no controls of its own: audio.js drives it.
+  -->
+  <section id="player" aria-label="mix player">
+    <button type="button" id="audio-play" aria-pressed="false">play mix</button>
+    <input type="range" id="audio-seek" min="0" max="0" step="0.1" value="0" disabled aria-label="move through the mix">
+    <span id="audio-time">0:00 / 0:00</span>
+    <audio id="audio" preload="metadata"></audio>
+  </section>
+
+  <!-- TRACKLIST - COME BACK -->
+  <section id="tracklist" aria-label="tracklist">
+    <h2>tracklist</h2>
+
+    <!--
+      An ordered list (<ol>): the browser numbers it for us.
+      Each track is a <li> with a title and an artist.
+
+      THE HOVER: each row hides a <marquee> (an old HTML tag that scrolls its
+      text across the screen). CSS covers the whole row with it when the
+      pointer is over the row, or when the row is focused with the keyboard
+      (Tab onto it). script.js restarts the scrolling each time (section 9).
+      COME BACK: replace each 'placeholder text here' with that DJ's real
+      memory or place. Longer text is fine: it just scrolls for longer.
+    -->
+    <ol id="track-list">
+      <li tabindex="0">
+        <span class="track-title">Psychasthenic</span>
+        <span class="track-artist">Alexander Max Fine</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+      <li tabindex="0">
+        <span class="track-title">Piss-Ant</span>
+        <span class="track-artist">Tract</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+      <li tabindex="0">
+        <span class="track-title">Music Box</span>
+        <span class="track-artist">Spylab</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+      <li tabindex="0">
+        <span class="track-title">Crying4me</span>
+        <span class="track-artist">andrea_andrea</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+      <li tabindex="0">
+        <span class="track-title">New Romantic</span>
+        <span class="track-artist">Andy Stott</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+      <li tabindex="0">
+        <span class="track-title">Goofy</span>
+        <span class="track-artist">Gudrun Gut</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+      <li tabindex="0">
+        <span class="track-title">All It Kisses</span>
+        <span class="track-artist">B2E - Golden Horns</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+      <li tabindex="0">
+        <span class="track-title">Closer</span>
+        <span class="track-artist">gem-K</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+      <li tabindex="0">
+        <span class="track-title">My Desire</span>
+        <span class="track-artist">Zam Ram</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+      <li tabindex="0">
+        <span class="track-title">Overdrive</span>
+        <span class="track-artist">Goloka</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+      <li tabindex="0">
+        <span class="track-title">Because</span>
+        <span class="track-artist">Smerz</span>
+        <marquee class="memory" scrollamount="6">placeholder text here</marquee>
+      </li>
+    </ol>
+  </section>
+
+  <!--
+    CHAT ROOM
+    <aside> means "side content". aria-label gives it a name for screen readers.
+  -->
+  <aside id="chat" aria-label="chat">
+
+    <!-- The chat's header: a title and a button for the next question -->
+    <header id="chat-header">
+      <span><span class="live-dot"></span>chat</span>
+
+      <!--
+        Each click anywhere in the chat panel brings the next question.
+        This real <button> is here so keyboard users can do the same
+        (Tab to it, then press Enter).
+      -->
+      <button type="button" id="next-prompt">click for the next one</button>
+    </header>
+
+    <!--
+      The message list. It starts with a short note: script.js removes the
+      note when the first message arrives, then adds each message.
+      role="log" tells assistive technology this is a log of messages.
+      aria-live="polite" lets a screen reader read each new message once.
+    -->
+    <div id="chat-log" role="log" aria-live="polite">
+      <p id="chat-empty">click anywhere here to begin</p>
+    </div>
+  </aside>
+
+  <!-- Load the JavaScript LAST so everything above already exists -->
+  <script src="script.js"></script>
+  <!-- The video effects live in their own file, so each file does one job -->
+  <script src="video.js"></script>
+  <!-- The mix player lives in its own file too -->
+  <script src="audio.js"></script>
+</body>
+</html>

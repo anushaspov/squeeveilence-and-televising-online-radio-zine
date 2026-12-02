@@ -1,0 +1,504 @@
+/*
+  STYLES.CSS: how the page LOOKS.
+
+  A CSS rule has this shape:
+
+      selector {
+        property: value;
+      }
+
+  The selector says WHICH element to style. Each "property: value" line
+  changes one thing about how it looks.
+*/
+
+
+/* ---------------------------------------------------------
+   1. THE FONT: Instrument Sans
+   @font-face tells the browser where to find a font file.
+   We load three weights: 400 (regular), 500 (medium), 600 (semibold).
+   Put the files in a folder called "fonts" next to this file.
+   If a file is missing, the browser quietly uses the fallback fonts
+   listed in section 3, so nothing breaks.
+   --------------------------------------------------------- */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("fonts/instrumentsans-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;   /* show a fallback font straight away, swap when loaded */
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("fonts/instrumentsans-medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("fonts/instrumentsans-semibold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+
+/* ---------------------------------------------------------
+   2. COLOUR VARIABLES
+   A variable is a name for a value, written with two dashes.
+   We define the colours ONCE here, then use var(--name) below.
+   To change a colour everywhere, change it only here.
+   --------------------------------------------------------- */
+:root {
+  --charcoal: #45403c;   /* your primary dark */
+  --paper:    #eff3ef;   /* your primary light */
+  --blue:     #5780b7;   /* your secondary blue */
+  --sage:     #abcba2;   /* your secondary green */
+  --muted:    #6b655f;   /* a softer charcoal for small, less important text */
+  --line:     #cfd6ce;   /* a pale line colour for borders */
+}
+
+
+/* ---------------------------------------------------------
+   3. THE WHOLE PAGE, AS A GRID
+   CSS Grid divides the page into rows and columns. We give each
+   named area a spot, then place each part of the page into its area.
+
+   The picture below is what the next two lines describe:
+
+        "top   top "      <- row 1: the top bar spans both columns
+        "video chat"      <- row 2: video on the left, chat on the right
+        "tracks chat"     <- row 3: tracklist under the video; chat continues down
+   --------------------------------------------------------- */
+html, body {
+  height: 100%;     /* make the page exactly as tall as the window */
+  margin: 0;        /* remove the browser's default outer gap */
+}
+
+body {
+  display: grid;
+  grid-template-columns: 1fr 340px;    /* left column takes the leftover space;
+                                          the chat column is 340 pixels wide */
+  grid-template-rows: 48px 1fr 52px 240px;  /* top bar 48px, video fills the rest,
+                                          audio player 52px, tracklist 240px */
+  grid-template-areas:
+    "top   top"
+    "video  chat"
+    "player chat"
+    "tracks chat";
+
+  background: var(--paper);
+  color: var(--charcoal);
+  font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+                                       /* Instrument Sans first; if it's missing,
+                                          try Helvetica Neue, then Arial, then any
+                                          sans-serif font */
+  overflow: hidden;                    /* no page scrollbars on a big screen */
+}
+
+
+/* ---------------------------------------------------------
+   4. THE TOP BAR
+   grid-area: top places this element in the area named "top".
+   --------------------------------------------------------- */
+#topbar {
+  grid-area: top;
+
+  display: flex;            /* put the title and subtitle side by side */
+  align-items: center;      /* centre them vertically */
+  gap: 1rem;                /* space between them. "rem" is about one line of text */
+  padding: 0 1rem;
+  background: var(--charcoal);
+  color: var(--paper);
+  text-transform: lowercase;
+  letter-spacing: 0.08em;   /* spreads the letters out a little */
+  font-size: 0.85rem;
+}
+
+#topbar p {
+  margin: 0;                /* remove the paragraph's default gap so it sits centred */
+}
+
+
+/* ---------------------------------------------------------
+   5. VIDEO AREA AND TRACKLIST (placeholders for now)
+   --------------------------------------------------------- */
+#video-area {
+  grid-area: video;
+  position: relative;       /* lets the canvas sit inside this box */
+  overflow: hidden;         /* nothing spills outside the box */
+  min-height: 0;
+  background: #000;         /* pure black: this shows when the picture sinks away */
+}
+
+#tracklist {
+  grid-area: tracks;
+  padding: 1rem;
+  overflow-y: auto;         /* a scrollbar appears only if the content is too tall */
+  border-top: 1px solid var(--line);
+}
+
+#tracklist h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+}
+
+.placeholder {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+  line-height: 1.5;
+}
+
+
+/* ---------------------------------------------------------
+   6. THE CHAT PANEL
+   The panel is a column: header at the top, message list filling the rest.
+   --------------------------------------------------------- */
+#chat {
+  grid-area: chat;
+
+  display: flex;
+  flex-direction: column;     /* stack the header above the message list */
+  min-height: 0;              /* lets the list scroll instead of stretching the page */
+  border-left: 1px solid var(--charcoal);
+  background: #ffffff;
+}
+
+#chat-header {
+  display: flex;
+  justify-content: space-between;   /* title on the left, button on the right */
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+}
+
+/* The small coloured dot before "live chat" */
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.5rem;
+  border-radius: 50%;               /* 50% turns a square into a circle */
+  background: var(--blue);
+}
+
+#next-prompt {
+  font: inherit;                    /* use the same font as the rest of the page */
+  font-size: 0.7rem;
+  letter-spacing: inherit;
+  text-transform: lowercase;
+  padding: 0.3rem 0.6rem;
+  background: transparent;
+  color: var(--charcoal);
+  border: 1px solid var(--charcoal);
+  cursor: pointer;                  /* the pointer turns into a hand */
+}
+
+#next-prompt:hover {
+  background: var(--charcoal);      /* swap the colours when the mouse is over it */
+  color: var(--paper);
+}
+
+/* THE MESSAGE LIST */
+#chat-log {
+  flex: 1;                          /* take all the leftover height */
+  overflow-y: auto;                 /* scroll when there are more messages than fit */
+  padding: 1rem;
+}
+
+
+/* ---------------------------------------------------------
+   7. ONE CHAT MESSAGE
+   script.js builds each message like this:
+     <div class="message">
+       <div class="meta"> <span class="dot"> <span class="user"> <span class="time"> </div>
+       <div class="text"> the question </div>
+     </div>
+   --------------------------------------------------------- */
+.message {
+  margin-bottom: 1rem;
+  animation: appear 0.4s ease;      /* run the "appear" animation (below) once */
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.15rem;
+  font-size: 0.75rem;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  /* The colour of each dot is set by script.js */
+}
+
+.user {
+  font-weight: 600;
+}
+
+.time {
+  color: var(--muted);
+}
+
+.text {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+/* @keyframes describes an animation: where it starts and where it ends.
+   New messages fade in and slide up a tiny bit. */
+@keyframes appear {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ---------------------------------------------------------
+   8. SMALL SCREENS
+   A "media query" applies rules only when its condition is true.
+   On screens narrower than 800px we use a single column and stack
+   everything, so the page scrolls normally.
+   --------------------------------------------------------- */
+@media (max-width: 800px) {
+  body {
+    height: auto;
+    overflow: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: 48px 45vh 52px auto 70vh;
+    grid-template-areas:
+      "top"
+      "video"
+      "player"
+      "tracks"
+      "chat";
+  }
+
+  #chat {
+    border-left: none;
+    border-top: 1px solid var(--charcoal);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   9. RESPECTING "REDUCE MOTION"
+   Some people set their device to reduce motion. When they have,
+   we switch the fade-in off.
+   --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .message {
+    animation: none;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   10. THE VIDEO PLAYER
+   --------------------------------------------------------- */
+
+/* A visible outline when someone Tabs onto the video with the keyboard */
+#video-area:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: -4px;
+}
+
+/* The canvas fills the whole video area.
+   position: absolute + inset: 0 means "stick to all four edges".
+   video.js shrinks it with transform: scale(...) when you hover,
+   and the black behind it shows around the edges. */
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;        /* video.js sets this too, from the VIDEO_FIT constant */
+  transform-origin: center; /* shrink toward the middle */
+  will-change: transform;   /* hints to the browser that this will move */
+}
+
+/* A message, centred over the screen, only used if something goes wrong */
+#hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--sage);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  pointer-events: none;     /* clicks pass through it */
+}
+
+#hint.hidden {
+  display: none;
+}
+
+/* The original video: tiny and invisible, but still playing */
+video {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+
+/* ---------------------------------------------------------
+   11. ALL TEXT LOWERCASE
+   text-transform: lowercase turns every letter small on screen,
+   even if the words in the HTML have capitals. The * means "everything".
+   --------------------------------------------------------- */
+* {
+  text-transform: lowercase;
+}
+
+/* ---------------------------------------------------------
+   12. THE AUDIO PLAYER (a slim bar under the video)
+   --------------------------------------------------------- */
+#player {
+  grid-area: player;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  background: var(--charcoal);
+  color: var(--paper);
+  font-size: 0.8rem;
+}
+
+#audio-play {
+  font: inherit;
+  padding: 0.3rem 0.7rem;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--paper);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#audio-play:hover {
+  background: var(--paper);
+  color: var(--charcoal);
+}
+
+#audio-play:focus-visible,
+#audio-seek:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 2px;
+}
+
+#audio-seek {
+  flex: 1;                  /* the slider takes all the leftover width */
+  accent-color: var(--sage);
+  cursor: pointer;
+}
+
+#audio-time {
+  color: var(--sage);
+  font-variant-numeric: tabular-nums;   /* digits all the same width, so the text doesn't wobble */
+  white-space: nowrap;
+}
+
+
+/* ---------------------------------------------------------
+   13. THE TRACKLIST
+   Each <li> is a row with two columns: title (left), artist (right).
+   A CSS "counter" numbers the rows: 01, 02, 03...
+   --------------------------------------------------------- */
+#track-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;         /* remove the default bullets/numbers */
+  counter-reset: track;     /* start counting from zero */
+  font-size: 0.85rem;
+}
+
+#track-list li {
+  display: grid;
+  grid-template-columns: 2rem 1fr 1fr;   /* number | title | artist */
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+  counter-increment: track;              /* add one to the count for each row */
+}
+
+#track-list li::before {
+  content: counter(track, decimal-leading-zero);   /* 01, 02, 03... */
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.track-title {
+  font-weight: 500;
+}
+
+.track-artist {
+  color: var(--muted);
+}
+
+
+/* ---------------------------------------------------------
+   14. CLICK-TO-REVEAL CHAT AND TRACK HOVER
+   --------------------------------------------------------- */
+
+/* The whole chat panel can be clicked, so show a pointer hand over it */
+#chat {
+  cursor: pointer;
+}
+
+/* The note shown before the first click */
+#chat-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* ---------------------------------------------------------
+   THE TRACK HOVER: THE ROW IS COVERED BY SCROLLING TEXT
+   Each row (li) hides a <marquee class="memory">. On hover (or keyboard
+   focus) we show it on top of the whole row, so the row seems to vanish
+   and the memory scrolls across in its place.
+   --------------------------------------------------------- */
+#track-list li {
+  position: relative;       /* lets the memory sit ON TOP of this row */
+  cursor: default;
+}
+
+.memory {
+  display: none;            /* hidden until the row is hovered */
+  position: absolute;
+  inset: 0;                 /* stretch to cover the whole row, edge to edge */
+  box-sizing: border-box;
+  padding: 0.3rem 0;
+  background: var(--charcoal);
+  color: var(--sage);
+  z-index: 1;
+}
+
+/* Show it while the pointer is over the row, or the row has keyboard focus.
+   Switching display from none to block also restarts the scroll from the
+   start each time. */
+#track-list li:hover .memory,
+#track-list li:focus-visible .memory {
+  display: block;
+}
+
+#track-list li:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: -2px;
+}
